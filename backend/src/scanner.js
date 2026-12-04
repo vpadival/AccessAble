@@ -1,3 +1,4 @@
+import { scanProfiles } from './scan-profiles.js';
 import { normalizeTargetUrl } from './target-url.js';
 import { navigateForScan } from './navigation.js';
 import { chromium } from 'playwright';
@@ -10,8 +11,11 @@ import AxeBuilder from '@axe-core/playwright';
  * @param {string} url - The web page URL to audit
  * @returns {Promise<object>} The raw, unmodified axe-core analyze() results object
  */
-export async function runScan(url, { allowedHosts } = {}) {
+export async function runScan(url, { allowedHosts, standard = 'WCAG 2.2 Level AA' } = {}) {
   url = normalizeTargetUrl(url);
+
+  const tags = scanProfiles.get(standard);
+  if (!tags) throw new Error('Unsupported audit standard');
 
   let browser;
   try {
@@ -34,7 +38,7 @@ export async function runScan(url, { allowedHosts } = {}) {
 
     // Invalidate if page is unreachable or encountered major load error
     const Axe = AxeBuilder.default || AxeBuilder;
-    const results = await new Axe({ page }).analyze();
+    const results = await new Axe({ page }).withTags(tags).analyze();
 
     results.scanContext = { requestedUrl: url, finalUrl: page.url(), browser: 'chromium', readinessWarning };
     return results;

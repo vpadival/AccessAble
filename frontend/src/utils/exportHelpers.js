@@ -106,7 +106,7 @@ export function downloadJsonReport(auditData, filename = 'AccessAble-Audit-Repor
   const exportPayload = {
     exportedAt: new Date().toISOString(),
     generator: 'AccessAble AI Accessibility Auditing Platform',
-    complianceStandard: 'WCAG 2.2 AA',
+    complianceStandard: auditData.metadata?.standard || 'WCAG 2.2 Level AA',
     audit: {
       ...auditData,
       appliedFixIds: Array.from(appliedFixIds),
@@ -124,6 +124,11 @@ export function downloadJsonReport(auditData, filename = 'AccessAble-Audit-Repor
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, character => entities[character]);
 }
 
 export function generateHtmlReport(auditData) {
@@ -151,19 +156,19 @@ export function generateHtmlReport(auditData) {
     const solution = v.recommendedSolution || 'Apply WCAG recommended pattern.';
 
     return `
-    <tr class="violation-row ${sev}">
+    <tr class="violation-row ${escapeHtml(sev)}">
       <td class="num">${i + 1}</td>
       <td>
-        <span class="badge ${sev}">${sev.toUpperCase()}</span>
+        <span class="badge ${escapeHtml(sev)}">${escapeHtml(sev.toUpperCase())}</span>
       </td>
       <td>
-        <strong>${title}</strong>
-        <div class="criterion">${criterion} (${level})</div>
-        <div class="selector"><code>${selector}</code></div>
+        <strong>${escapeHtml(title)}</strong>
+        <div class="criterion">${escapeHtml(criterion)} (${escapeHtml(level)})</div>
+        <div class="selector"><code>${escapeHtml(selector)}</code></div>
       </td>
       <td>
-        <p class="desc">${explanation}</p>
-        <div class="solution"><strong>Remediation:</strong> ${solution}</div>
+        <p class="desc">${escapeHtml(explanation)}</p>
+        <div class="solution"><strong>Remediation:</strong> ${escapeHtml(solution)}</div>
       </td>
     </tr>
   `;
@@ -174,7 +179,7 @@ export function generateHtmlReport(auditData) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AccessAble Compliance Report - ${meta.targetUrl || 'Audit'}</title>
+  <title>AccessAble Compliance Report - ${escapeHtml(meta.targetUrl || 'Audit')}</title>
   <style>
     :root {
       --navy: #0B132B;
@@ -451,35 +456,35 @@ export function generateHtmlReport(auditData) {
         <div class="generated-date">Generated: ${generatedDate}</div>
       </div>
       <h1>Website Accessibility Conformance Audit</h1>
-      <div class="target-url">Audit Target: <strong>${meta.targetUrl || 'Audited Target'}</strong> · Standard: <strong>${meta.standard || 'WCAG 2.2 AA'}</strong></div>
+      <div class="target-url">Audit Target: <strong>${escapeHtml(meta.targetUrl || 'Audited Target')}</strong> · Standard: <strong>${escapeHtml(meta.standard || 'WCAG 2.2 AA')}</strong></div>
     </header>
 
     <div class="content">
       <div class="score-banner">
         <div class="score-card">
-          <div class="score-num">${summary.currentScore ?? 0}/100</div>
+          <div class="score-num">${escapeHtml(summary.currentScore ?? 0)}/100</div>
           <div class="score-label">Accessibility Score</div>
         </div>
         <div class="score-card">
-          <div class="score-num" style="color: #EF4444;">${summary.totalViolations ?? violations.length ?? 0}</div>
+          <div class="score-num" style="color: #EF4444;">${escapeHtml(summary.totalViolations ?? violations.length ?? 0)}</div>
           <div class="score-label">Total Violations</div>
         </div>
         <div class="score-card">
-          <div class="score-num" style="color: #10B981;">${fixes.after?.score ?? fixes.projectedScore ?? 0}/100</div>
+          <div class="score-num" style="color: #10B981;">${escapeHtml(fixes.after?.score ?? fixes.projectedScore ?? 0)}/100</div>
           <div class="score-label">Projected Post-Fix</div>
         </div>
         <div class="score-card">
-          <div class="score-num" style="color: #2563EB;">+${fixes.improvementPercentage ?? 0}%</div>
+          <div class="score-num" style="color: #2563EB;">+${escapeHtml(fixes.improvementPercentage ?? 0)}%</div>
           <div class="score-label">Compliance Gain</div>
         </div>
       </div>
 
       <h2 class="section-title">Severity Breakdown</h2>
       <div class="severity-pills">
-        <div class="pill critical">Critical: ${summary.severityBreakdown?.critical ?? 0} issues</div>
-        <div class="pill serious">Serious: ${summary.severityBreakdown?.serious ?? 0} issues</div>
-        <div class="pill moderate">Moderate: ${summary.severityBreakdown?.moderate ?? 0} issues</div>
-        <div class="pill minor">Minor: ${summary.severityBreakdown?.minor ?? 0} issues</div>
+        <div class="pill critical">Critical: ${escapeHtml(summary.severityBreakdown?.critical ?? 0)} issues</div>
+        <div class="pill serious">Serious: ${escapeHtml(summary.severityBreakdown?.serious ?? 0)} issues</div>
+        <div class="pill moderate">Moderate: ${escapeHtml(summary.severityBreakdown?.moderate ?? 0)} issues</div>
+        <div class="pill minor">Minor: ${escapeHtml(summary.severityBreakdown?.minor ?? 0)} issues</div>
       </div>
 
       <h2 class="section-title">Recommended Remediation Roadmap</h2>
@@ -505,7 +510,7 @@ export function generateHtmlReport(auditData) {
                   <span>${p.data.title}</span>
                   <span style="font-family: monospace; font-size: 12px; color: var(--text-muted);">${p.data.resolved}/${p.data.total}</span>
                 </div>
-                <p class="roadmap-desc">${p.data.description}</p>
+                <p class="roadmap-desc">${escapeHtml(p.data.description)}</p>
               </div>
 
               <div class="progress-bar-wrap">
@@ -539,7 +544,7 @@ export function generateHtmlReport(auditData) {
     </div>
 
     <footer>
-      <div>AccessAble Accessibility Audit Platform · Conforms to W3C WAI Guidelines</div>
+      <div>AccessAble Accessibility Audit Platform · Automated rule results</div>
       <div>Confidential Audit Report</div>
     </footer>
   </div>

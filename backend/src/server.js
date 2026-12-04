@@ -1,3 +1,4 @@
+import { scanProfiles } from './scan-profiles.js';
 import { normalizeTargetUrl } from './target-url.js';
 import { reviewRouter } from '../../agents/src/review-router.js';
 import { ArtifactStore } from '../../agents/src/artifact-store.js';
@@ -77,6 +78,8 @@ app.post('/api/v1/scans', (req, res) => {
     });
   }
 
+  if (!scanProfiles.has(standard)) return res.status(400).json({ error: 'Unsupported audit standard' });
+  if (repoUrl !== null && typeof repoUrl !== 'string') return res.status(400).json({ error: 'repoUrl must be a string' });
   if (production && !approvedUrl(targetUrl, hosts)) return res.status(403).json({error:'Target is not an operator-approved HTTPS demo host'});
   if (activeScans >= 1 || (production && Date.now() - lastScanAt < 15000)) return res.status(429).json({error:'Scanner busy; retry shortly'});
   activeScans++;
@@ -115,7 +118,7 @@ app.post('/api/v1/scans', (req, res) => {
     const startTime = Date.now();
     try {
       console.log(`[Scanner] Started scan ${scanId} for: ${targetUrl}`);
-      const rawAxeResult = await runScan(targetUrl, production ? { allowedHosts: hosts } : {});
+      const rawAxeResult = await runScan(targetUrl, { standard, allowedHosts: production ? hosts : undefined });
       const durationSeconds = Number(((Date.now() - startTime) / 1000).toFixed(2));
 
       // 1. Transform to frontend report
@@ -213,7 +216,7 @@ app.get('/api/v1/scans/:scanId/fixes', (req, res) => {
     serious: summary.severityBreakdown.serious,
     moderate: summary.severityBreakdown.moderate,
     minor: summary.severityBreakdown.minor,
-    wcagAAPassRate: summary.wcagCompliance?.levelAA?.percentage ?? 0,
+    wcagAAPassRate: summary.wcagCompliance?.levelAA?.percentage ?? null,
   };
 
   // Stub comparison: after is a shallow copy of before with 0 reduced violations

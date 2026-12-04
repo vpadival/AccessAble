@@ -151,8 +151,8 @@ export function normalizeMetadata(raw = {}) {
     finalUrl: raw.finalUrl || raw.targetUrl || raw.target_url || '',
     readinessWarning: raw.readinessWarning || null,
     pagesScanned: Number(raw.pagesScanned || raw.pages_scanned || 1),
-    domNodesAudited: Number(raw.domNodesAudited || raw.dom_nodes_audited || 100),
-    durationSeconds: Number(raw.durationSeconds || raw.duration_seconds || 10),
+    domNodesAudited: Number(raw.domNodesAudited ?? raw.dom_nodes_audited ?? 0),
+    durationSeconds: Number(raw.durationSeconds ?? raw.duration_seconds ?? 0),
   };
 }
 
@@ -216,7 +216,7 @@ export function normalizeFixComparison(raw = {}) {
       serious: Number(before.serious ?? 7),
       moderate: Number(before.moderate ?? 9),
       minor: Number(before.minor ?? 5),
-      wcagAAPassRate: Number(before.wcagAAPassRate ?? before.wcag_aa_pass_rate ?? 64),
+      wcagAAPassRate: before.wcagAAPassRate ?? before.wcag_aa_pass_rate ?? null,
     },
     after: {
       score: Number(after.score ?? 94),
@@ -225,7 +225,7 @@ export function normalizeFixComparison(raw = {}) {
       serious: Number(after.serious ?? 0),
       moderate: Number(after.moderate ?? 1),
       minor: Number(after.minor ?? 1),
-      wcagAAPassRate: Number(after.wcagAAPassRate ?? after.wcag_aa_pass_rate ?? 96),
+      wcagAAPassRate: after.wcagAAPassRate ?? after.wcag_aa_pass_rate ?? null,
     },
     improvementPercentage: Number(raw.improvementPercentage ?? raw.improvement_percentage ?? 38.2),
     violationsResolved: Number(raw.violationsResolved ?? raw.violations_resolved ?? 23),
@@ -560,7 +560,7 @@ export async function getReport(scanId = 'latest') {
       metadata: normalizeMetadata(raw.metadata || raw),
       summary: normalizeSummary(raw.summary || raw),
       violations: (raw.violations || raw.issues || []).map(normalizeViolation),
-      fixComparison: normalizeFixComparison(raw.fixComparison || raw.comparison || {}),
+      fixComparison: raw.fixComparison || raw.comparison ? normalizeFixComparison(raw.fixComparison || raw.comparison) : null,
     };
   } catch (error) {
     if (!API_CONFIG.useMockData) throw error;

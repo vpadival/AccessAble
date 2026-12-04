@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_CONFIG } from '../services/api.js';
 import { Globe, GitBranch, ArrowRight, Loader2, Sparkles, Check } from 'lucide-react';
 
 export default function ScanForm({
@@ -10,7 +11,7 @@ export default function ScanForm({
   const [targetUrl, setTargetUrl] = useState('https://example.com');
   const [repoUrl, setRepoUrl] = useState('');
   const [standard, setStandard] = useState('WCAG 2.2 Level AA');
-  const [scanDepth, setScanDepth] = useState('15');
+  const [scanDepth, setScanDepth] = useState(API_CONFIG.useMockData ? '15' : '1');
 
   const [submitError, setSubmitError] = useState(null);
   const handleSubmit = async (e) => {
@@ -92,7 +93,7 @@ export default function ScanForm({
             <option value="WCAG 2.2 Level AA">WCAG 2.2 Level AA (Recommended)</option>
             <option value="WCAG 2.2 Level AAA">WCAG 2.2 Level AAA (Strict)</option>
             <option value="WCAG 2.1 Level AA">WCAG 2.1 Level AA (Legacy)</option>
-            <option value="Section 508 / EN 301 549">Section 508 / EN 301 549</option>
+            {API_CONFIG.useMockData && <option value="Section 508 / EN 301 549">Section 508 / EN 301 549</option>}
           </select>
         </div>
 
@@ -101,13 +102,17 @@ export default function ScanForm({
             Audit Crawl Scope
           </label>
           <select
+            disabled={!API_CONFIG.useMockData}
             value={scanDepth}
             onChange={(e) => setScanDepth(e.target.value)}
             className="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
+            {!API_CONFIG.useMockData && <option value="1">Single page</option>}
+            {API_CONFIG.useMockData && <>
             <option value="5">Single Page + Critical Flows (5 pages)</option>
             <option value="15">Standard Sampling (15-20 pages)</option>
             <option value="50">Deep Crawl (Full Site Map)</option>
+            </>}
           </select>
         </div>
       </div>

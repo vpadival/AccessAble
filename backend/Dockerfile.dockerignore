@@ -1,0 +1,9 @@
+*
+!backend/
+backend/*
+!backend/package*.json
+!backend/src/
+!agents/
+agents/*
+!agents/package.json
+!agents/src/

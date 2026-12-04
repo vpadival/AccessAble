@@ -28,7 +28,7 @@ test('rejects invalid contracts and traversal', () => {
 });
 test('rejects symlinks outside workspace', async () => {
  const base = await mkdtemp(join(tmpdir(),'accessable-'));
- try { await mkdir(join(base,'root')); await mkdir(join(base,'outside')); await symlink(join(base,'outside'),join(base,'root','escape')); await assert.rejects(authorizedPath(join(base,'root'),join(base,'root','escape'))); }
+ try { await mkdir(join(base,'root')); await mkdir(join(base,'outside')); await symlink(join(base,'outside'),join(base,'root','escape'), process.platform === 'win32' ? 'junction' : 'dir'); await assert.rejects(authorizedPath(join(base,'root'),join(base,'root','escape'))); }
  finally { await rm(base,{recursive:true,force:true}); }
 });
 test('human rejection is final and cannot be approved again', async () => {

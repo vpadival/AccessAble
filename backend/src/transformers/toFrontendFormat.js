@@ -19,7 +19,7 @@ function getWcagLevel(tags = []) {
   if (tags.some((t) => /wcag2\d*aaa/i.test(t))) return 'AAA';
   if (tags.some((t) => /wcag2\d*aa/i.test(t))) return 'AA';
   if (tags.some((t) => /wcag2\d*a\b/i.test(t) || t === 'wcag2a')) return 'A';
-  return 'AA';
+  return 'Unclassified';
 }
 
 /**
@@ -100,8 +100,10 @@ export function toFrontendReport(
   const safeTargetUrl = targetUrl || rawAxeResults?.url || '';
   const rawViolations = Array.isArray(rawAxeResults?.violations) ? rawAxeResults.violations : [];
 
-  // Count unique DOM targets audited across violations
-  const uniqueDomTargets = new Set();
+  const assessedRules = [...rawViolations, ...(rawAxeResults?.passes || []), ...(rawAxeResults?.incomplete || [])];
+  const uniqueDomTargets = new Set(assessedRules.flatMap(rule =>
+    (rule.nodes || []).filter(node => node.target).map(node => JSON.stringify(node.target))
+  ));
   const severityBreakdown = { critical: 0, serious: 0, moderate: 0, minor: 0 };
 
   const principlesData = {
@@ -112,9 +114,7 @@ export function toFrontendReport(
   };
 
   const categoryCounts = {};
-  let levelAViolations = 0;
-  let levelAAViolations = 0;
-  let levelAAAViolations = 0;
+
 
   let violationIndex = 1;
   const violations = [];
@@ -141,7 +141,6 @@ export function toFrontendReport(
         ? node.target.join(' ')
         : String(node.target || 'body');
 
-      uniqueDomTargets.add(selector);
       severityBreakdown[severity] += 1;
 
       // Accumulate principle stats
@@ -151,11 +150,6 @@ export function toFrontendReport(
       // Accumulate category stats
       categoryCounts[category] = (categoryCounts[category] || 0) + 1;
 
-      // Accumulate WCAG compliance tier stats
-      if (wcagLevel === 'A') levelAViolations += 1;
-      else if (wcagLevel === 'AA') levelAAViolations += 1;
-      else if (wcagLevel === 'AAA') levelAAAViolations += 1;
-
       // Create individual violation record per affected node
       violations.push({
         id: `VIOL-${String(violationIndex++).padStart(3, '0')}`,
@@ -163,7 +157,7 @@ export function toFrontendReport(
         severity,
         wcagCriterion,
         wcagLevel,
-        wcagVersion: '2.1',
+        wcagVersion: standard.includes('2.1') ? '2.1' : '2.2',
         principle,
         category,
         pageUrl: safeTargetUrl,
@@ -195,29 +189,16 @@ export function toFrontendReport(
   else if (currentScore < 80) scoreRating = 'Needs Improvement';
   else if (currentScore < 95) scoreRating = 'Good';
 
-  // Simplification Note: WCAG rule coverage baseline benchmarked against standard rule sets
-  const BASELINE_CHECKS = { levelA: 30, levelAA: 25, levelAAA: 15 };
-  const passedA = Math.max(0, BASELINE_CHECKS.levelA - levelAViolations);
-  const passedAA = Math.max(0, BASELINE_CHECKS.levelAA - levelAAViolations);
-  const passedAAA = Math.max(0, BASELINE_CHECKS.levelAAA - levelAAAViolations);
-
-  const wcagCompliance = {
-    levelA: {
-      percentage: Math.round((passedA / BASELINE_CHECKS.levelA) * 100),
-      passed: passedA,
-      total: BASELINE_CHECKS.levelA,
-    },
-    levelAA: {
-      percentage: Math.round((passedAA / BASELINE_CHECKS.levelAA) * 100),
-      passed: passedAA,
-      total: BASELINE_CHECKS.levelAA,
-    },
-    levelAAA: {
-      percentage: Math.round((passedAAA / BASELINE_CHECKS.levelAAA) * 100),
-      passed: passedAAA,
-      total: BASELINE_CHECKS.levelAAA,
-    },
-  };
+  // Count applicable axe rules once, regardless of the number of affected nodes.
+  const wcagCompliance = {};
+  for (const level of ['A', 'AA', 'AAA']) {
+    const atLevel = rule => getWcagLevel(rule.tags) === level;
+    const passed = (rawAxeResults?.passes || []).filter(atLevel).length;
+    const total = passed + rawViolations.filter(atLevel).length;
+    wcagCompliance['level' + level] = {
+      passed, total, percentage: total ? Math.round(100 * passed / total) : null,
+    };
+  }
 
   const principlesBreakdown = Object.entries(principlesData).map(([name, data]) => {
     const pScore = computeScore(data.critical, data.serious, data.moderate, data.minor);

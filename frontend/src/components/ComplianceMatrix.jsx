@@ -1,3 +1,4 @@
+import { formatPassRate } from '../utils/formatters.js';
 import React from 'react';
 import { Eye, Hand, Brain, Cpu, CheckCircle2, AlertTriangle } from 'lucide-react';
 
@@ -15,58 +16,58 @@ export default function ComplianceMatrix({ compliance, principles = [] }) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-            <span className="font-semibold text-white">WCAG 2.2 Level A</span>
+            <span className="font-semibold text-white">WCAG Level A</span>
             <span className="tabular-nums font-mono text-emerald-400 font-medium">
-              {compliance?.levelA?.percentage || 82}%
+              {formatPassRate(compliance?.levelA?.percentage)}
             </span>
           </div>
           <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
             <div
               className="bg-emerald-500 h-full rounded-full transition-all duration-700"
-              style={{ width: `${compliance?.levelA?.percentage || 82}%` }}
+              style={{ width: `${compliance?.levelA?.percentage ?? 0}%` }}
             ></div>
           </div>
           <div className="mt-2 text-[11px] text-slate-400 flex justify-between">
-            <span>Minimum Baseline</span>
-            <span>{compliance?.levelA?.passed || 27}/{compliance?.levelA?.total || 33} Passed</span>
+            <span>Automated rules</span>
+            <span>{compliance?.levelA?.passed ?? 0}/{compliance?.levelA?.total ?? 0} Passed</span>
           </div>
         </div>
 
         <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-            <span className="font-semibold text-white">WCAG 2.2 Level AA</span>
+            <span className="font-semibold text-white">WCAG Level AA</span>
             <span className="tabular-nums font-mono text-blue-400 font-medium">
-              {compliance?.levelAA?.percentage || 64}%
+              {formatPassRate(compliance?.levelAA?.percentage)}
             </span>
           </div>
           <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
             <div
               className="bg-blue-500 h-full rounded-full transition-all duration-700"
-              style={{ width: `${compliance?.levelAA?.percentage || 64}%` }}
+              style={{ width: `${compliance?.levelAA?.percentage ?? 0}%` }}
             ></div>
           </div>
           <div className="mt-2 text-[11px] text-slate-400 flex justify-between">
-            <span>Legal Standard (Target)</span>
-            <span>{compliance?.levelAA?.passed || 18}/{compliance?.levelAA?.total || 28} Passed</span>
+            <span>Automated rules</span>
+            <span>{compliance?.levelAA?.passed ?? 0}/{compliance?.levelAA?.total ?? 0} Passed</span>
           </div>
         </div>
 
         <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-            <span className="font-semibold text-white">WCAG 2.2 Level AAA</span>
+            <span className="font-semibold text-white">WCAG Level AAA</span>
             <span className="tabular-nums font-mono text-amber-400 font-medium">
-              {compliance?.levelAAA?.percentage || 38}%
+              {formatPassRate(compliance?.levelAAA?.percentage)}
             </span>
           </div>
           <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
             <div
               className="bg-amber-500 h-full rounded-full transition-all duration-700"
-              style={{ width: `${compliance?.levelAAA?.percentage || 38}%` }}
+              style={{ width: `${compliance?.levelAAA?.percentage ?? 0}%` }}
             ></div>
           </div>
           <div className="mt-2 text-[11px] text-slate-400 flex justify-between">
-            <span>Enhanced Standard</span>
-            <span>{compliance?.levelAAA?.passed || 9}/{compliance?.levelAAA?.total || 24} Passed</span>
+            <span>Automated rules</span>
+            <span>{compliance?.levelAAA?.passed ?? 0}/{compliance?.levelAAA?.total ?? 0} Passed</span>
           </div>
         </div>
       </div>
@@ -112,7 +113,7 @@ export default function ComplianceMatrix({ compliance, principles = [] }) {
                         : 'text-amber-400 bg-amber-950/60'
                     }`}
                   >
-                    {isGood ? 'Conforming' : 'Remediation needed'}
+                    {isGood ? 'Higher score' : 'Remediation needed'}
                   </span>
                 </div>
               </div>

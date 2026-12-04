@@ -6,7 +6,7 @@ export function getScoreMetadata(score) {
   if (score >= 90) {
     return {
       status: 'Excellent',
-      description: 'Meets WCAG 2.2 AA Conformance criteria with minimal barriers',
+      description: 'High automated accessibility score',
       color: '#10B981', // Emerald
       textColor: 'text-emerald-400',
       badgeBg: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
@@ -109,4 +109,8 @@ export function formatDate(isoString) {
 export function truncate(str, max = 40) {
   if (!str) return '';
   return str.length > max ? `${str.slice(0, max)}...` : str;
+}
+
+export function formatPassRate(value) {
+  return value == null ? 'N/A' : `${value}%`;
 }

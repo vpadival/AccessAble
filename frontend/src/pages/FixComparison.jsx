@@ -1,3 +1,4 @@
+import { formatPassRate } from '../utils/formatters.js';
 import React, { useState } from 'react';
 import {
   TrendingUp,
@@ -150,8 +151,8 @@ export default function FixComparison({
             subtitle={`${comparison.before?.totalViolations ?? violations.length} Active Violations`}
           />
           <div className="mt-4 pt-3 border-t border-slate-800 w-full text-xs text-slate-400 flex justify-between">
-            <span>WCAG 2.2 AA Pass:</span>
-            <strong className="text-slate-200">{comparison.before?.wcagAAPassRate ?? 0}%</strong>
+            <span>Level AA rules passed:</span>
+            <strong className="text-slate-200">{formatPassRate(comparison.before?.wcagAAPassRate)}</strong>
           </div>
         </div>
 
@@ -185,8 +186,8 @@ export default function FixComparison({
             subtitle={`${comparison.after?.totalViolations ?? 0} Advisory Items Remaining`}
           />
           <div className="mt-4 pt-3 border-t border-slate-800 w-full text-xs text-slate-400 flex justify-between">
-            <span>WCAG 2.2 AA Pass:</span>
-            <strong className="text-emerald-400">{comparison.after?.wcagAAPassRate ?? 0}%</strong>
+            <span>Level AA rules passed:</span>
+            <strong className="text-emerald-400">{formatPassRate(comparison.after?.wcagAAPassRate)}</strong>
           </div>
         </div>
       </section>

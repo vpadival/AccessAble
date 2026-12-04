@@ -22,7 +22,7 @@ import {
 } from '../utils/exportHelpers.js';
 import ScoreGauge from '../components/ScoreGauge.jsx';
 import SeverityBadge from '../components/SeverityBadge.jsx';
-import { formatDate } from '../utils/formatters.js';
+import { formatDate, formatPassRate } from '../utils/formatters.js';
 
 export default function Reports({
   metadata,
@@ -142,13 +142,13 @@ export default function Reports({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-blue-300 bg-blue-950/80 border border-blue-800">
               <FileText className="w-3.5 h-3.5 text-blue-400" />
-              <span>Official Conformance Certificate &amp; Audit Report</span>
+              <span>Automated accessibility audit</span>
             </div>
             <h2 className="text-2xl font-bold text-white tracking-tight">
               Accessibility Audit Executive Report
             </h2>
             <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Complete W3C WCAG 2.2 Level AA compliance findings, severity breakdown, remediation steps, and exportable documentation for engineering teams and stakeholders.
+              Automated rule results for {safeMetadata.standard || 'the selected audit profile'}, with issue severity and suggested remediation.
             </p>
           </div>
 
@@ -278,11 +278,11 @@ export default function Reports({
             <div className="flex flex-wrap items-center gap-4 text-xs pt-1 text-slate-300">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                Level A Pass: <strong>{safeSummary?.wcagCompliance?.levelA?.percentage ?? 0}%</strong>
+                Level A Pass: <strong>{formatPassRate(safeSummary?.wcagCompliance?.levelA?.percentage)}</strong>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                Level AA Pass: <strong>{safeSummary?.wcagCompliance?.levelAA?.percentage ?? 0}%</strong>
+                Level AA Pass: <strong>{formatPassRate(safeSummary?.wcagCompliance?.levelAA?.percentage)}</strong>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
@@ -352,7 +352,7 @@ export default function Reports({
       <section className="p-6 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white tracking-tight">
-            WCAG 2.2 Violations &amp; Recommended Improvements
+            Audit Findings &amp; Recommended Improvements
           </h3>
           <span className="text-xs text-slate-400">
             {safeViolations.length} Items Listed

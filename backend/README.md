@@ -160,3 +160,5 @@ Local scans and history are stored in memory and reset on restart. A scan reques
 Navigation uses DOM readiness and retries HTTP/2 protocol failures once. Unreachable pages and HTTP error responses fail the scan rather than producing accessibility results. Restart the server after edits when using `npm start`, or use `npm run dev` for automatic reload.
 
 Scores are application-specific severity indicators and do not certify WCAG compliance. See the [project README](../readme.md) for integration checks and limitations.
+
+Build the production image from the repository root with `docker build -f backend/Dockerfile -t accessable-backend .`.
